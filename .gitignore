@@ -21,3 +21,10 @@ mtls/frontend/node_modules/
 *.crt
 *.crl
 nginx-mtls-*.zip
+
+# Spec Kit scaffolding (managed by the Specify CLI); only the constitution is shared
+.specify/*
+.claude/*
+!.specify/memory/
+.specify/memory/*
+!.specify/memory/constitution.md
