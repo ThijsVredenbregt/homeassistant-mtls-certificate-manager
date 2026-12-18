@@ -39,6 +39,10 @@ Alleen in de handmatige stand, na de eerste installatie, kun je met het script h
 
 De hulp controleert de handtekening van de oude en de nieuwe CRL, de CA, het volgnummer, de geldigheid en het behoud van alle intrekkingen. De nieuwe CRL wordt via een tijdelijk bestand in dezelfde map geplaatst. De Samba-server moet hernoemen over het doel toestaan. De hulp herstart de proxy niet. Herstart NGINX Proxy Manager lokaal en controleer het resultaat.
 
+## Lokaal testen op de Pi
+
+Gebruikers installeren de app via de repository. Om een niet-gepubliceerde wijziging op je eigen Pi te testen kun je de map `mtls` via de Samba Share-app naar de share `local_apps` kopiëren, zodat `local_apps/mtls/config.yaml` direct onder de share staat. Kies daarna **Instellingen → Apps → Appwinkel → ⋮ → Controleren op updates** en installeer de app onder lokale apps. Een lokale app heeft een eigen app-ID en eigen opslag. Laat hem nooit tegelijk met de geïnstalleerde repository-app draaien met dezelfde CA. Gebruik een test-CA of stop eerst de andere installatie.
+
 ## Broncode bouwen en testen
 
 Node 24 en npm zijn gebruikt voor de frontend.

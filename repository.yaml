@@ -1,2 +1,3 @@
 name: mTLS Certificate Manager
-maintainer: Local maintainer
+url: https://github.com/ThijsVredenbregt/homeassistant-mtls-certificate-manager
+maintainer: ThijsVredenbregt

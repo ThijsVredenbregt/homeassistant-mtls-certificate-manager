@@ -6,36 +6,45 @@ Beheer clientcertificaten via de zijbalk van Home Assistant. De webinterface is 
 
 ![Voorbeeld met fictieve apparaten](docs/dashboard.png)
 
-## Eenmalig koppelen
+## Voor je begint
 
 De standaardinstellingen zijn bedoeld voor de [community-app NGINX Proxy Manager](https://github.com/hassio-addons/app-nginx-proxy-manager) met ID `a0d7b954_nginxproxymanager` op dezelfde Home Assistant OS-machine. Gebruik een actuele Supervisor. De app schrijft de CA, intrekkingslijst en een configuratiefragment automatisch. Je kiest zelf de juiste proxyhost zodat een andere website niet per ongeluk achter mTLS belandt.
 
 **Nieuwe rechten** — De app kan alle gedeelde appconfiguraties lezen en schrijven, heeft de Supervisor-rol `manager` voor de NPM-herstart en heeft voor meldingen beheertoegang tot de Home Assistant Core-API. Dit zijn ruime, vaste rechten van het manifest. De implementatie schrijft binnen de gedeelde configuratiemap uitsluitend in `a0d7b954_nginxproxymanager/mtls`. Er is geen Docker-socket of publieke beheerpoort nodig. Houd de beveiligingsmodus aan. De opties hieronder zetten functies aan en uit, niet de onderliggende rechten.
 
-### Bijwerken vanaf 0.1.0
+Bewaar eerst een volledige back-up van Home Assistant en de instellingen van je NGINX-host. Test vanaf een vertrouwde computer dat je zowel HA als NGINX Proxy Manager lokaal kunt openen als je externe URL uitvalt. Gebruik voor het invoeren van wachtwoorden en downloaden van sleutels een vertrouwde HTTPS-verbinding.
 
-1. Download bij **Beheer** een actuele versleutelde back-up. Test lokale toegang tot HA en NGINX. Houd het hoofdwachtwoord beschikbaar.
-2. Stop de beheerapp. Vervang de lokale bronmap `mtls` op dezelfde plaats door de nieuwe map. Behoud de geïnstalleerde app, de slug en de opslag. Verwijder de app niet.
-3. Zoek in de appwinkel naar updates, werk bij naar 0.2.1 en herbouw zo nodig de lokale app. Start hem en controleer de bestaande CA-vingerafdruk en apparaten. Maak geen nieuwe CA als het register onverwacht leeg is.
-4. Open **NGINX**. Wacht tot de bestanden klaarstaan. Vervang de vier mTLS-regels van 0.1.0 in **Advanced** door de ene include-regel in [de handleiding](mtls/DOCS.md). Behoud overige regels. Bij een al bestaande mTLS-host kan de app een nog niet toegepaste intrekking meteen doorvoeren en de proxy herstarten.
-5. Controleer de groene status en test vervolgens extern. Bij een andere CA, een nieuwere CRL of ontbrekende eerdere intrekkingen wordt publicatie geblokkeerd. Verwijder deze bestanden niet om de beveiligingscontrole te omzeilen.
+## Installeren
 
-### Nieuwe installatie via Samba
+[![Repository toevoegen aan Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FThijsVredenbregt%2Fhomeassistant-mtls-certificate-manager)
 
-1. Bewaar eerst een volledige back-up van Home Assistant en de instellingen van je NGINX-host. Test vanaf een vertrouwde computer dat je zowel HA als NGINX Proxy Manager lokaal kunt openen als je externe URL uitvalt. Gebruik voor het invoeren van wachtwoorden en downloaden van sleutels een vertrouwde HTTPS-verbinding.
-2. Open op je Mac Finder, druk op ⌘K en verbind met `smb://homeassistant.local` of de lokale naam van je Pi. Open de share `local_apps` via de Samba Share-app. Bij oudere installaties heet deze share `addons`. Je kunt de map ook via Terminal & SSH benaderen.
-3. Kopieer **alleen de hele map `mtls`** naar die share. Controleer of `local_apps/mtls/config.yaml`, `local_apps/mtls/Dockerfile`, `server/` en `static/` direct op de juiste plek staan. Voorkom een dubbele map `mtls/mtls`.
-4. Ga naar **Instellingen → Apps → Appwinkel → ⋮ → Controleren op updates** en vernieuw zo nodig de pagina. Zoek onder lokale apps naar **mTLS Certificate Manager**. Installeren bouwt de container op de Pi. Hiervoor zijn internettoegang tot Docker Hub en PyPI en voldoende vrije ruimte nodig. De frontend is al gebouwd.
-5. Start de app, kies **Weergeven in zijbalk** en open **Certificaten** als beheerder. Laat de beveiligingsmodus aan. De app publiceert geen extra poort. MQTT is optioneel en staat standaard uit.
-6. Volg [Instellen en testen](mtls/DOCS.md) voordat je iets op de externe host verandert. Kies bij een bestaande CA uit het eerdere script eerst de migratieroute hieronder.
+1. Kies de knop hierboven, of ga naar **Instellingen → Apps → Appwinkel → ⋮ → Repositories** en voeg dit adres toe: `https://github.com/ThijsVredenbregt/homeassistant-mtls-certificate-manager`
+2. Vernieuw de appwinkel en open **mTLS Certificate Manager** onder deze repository. Kies **Installeren**. De Pi bouwt de container zelf. Hiervoor zijn internettoegang tot Docker Hub en PyPI en voldoende vrije ruimte nodig. Dit duurt enkele minuten. De frontend is al gebouwd.
+3. Start de app, kies **Weergeven in zijbalk** en open **Certificaten** als beheerder. Laat de beveiligingsmodus aan. De app publiceert geen extra poort. MQTT is optioneel en staat standaard uit.
+4. Volg [Instellen en testen](mtls/DOCS.md) voordat je iets op de externe host verandert. Kies bij een bestaande CA uit het eerdere script eerst de migratieroute hieronder.
 
 Bij een foutmelding tijdens de installatie is het logboek van Supervisor de eerste controle. Bij een 403 controleer je of je als beheerder via Ingress binnenkomt en of de Supervisor de gebruikersheader doorgeeft. Verwijder de toegangscontrole niet.
+
+## Bijwerken
+
+Home Assistant controleert de repository zelf op nieuwe versies en toont een update bij de app. Zoek je meteen, kies dan **Instellingen → Apps → Appwinkel → ⋮ → Controleren op updates**. Lees de wijzigingen in het updatevenster en download vooraf bij **Beheer** een actuele versleutelde back-up. Bijwerken bouwt de container opnieuw op de Pi, met dezelfde eisen als het installeren. Register, instellingen en herstelkopieën blijven bewaard. Controleer na de update de groene status onder **NGINX**.
+
+## Overstappen van een lokale installatie
+
+Gebruik dit als je de app eerder als lokale app via Samba hebt geïnstalleerd, ook bij versie 0.1.0. De app uit de repository krijgt een andere app-ID en dus eigen, lege opslag. Je verhuist het register daarom met een versleutelde back-up. Gebruik nooit twee actieve installaties met dezelfde CA. Ze kunnen elkaars intrekkingen ongedaan maken.
+
+1. Open de lokale app en download bij **Beheer** een actuele versleutelde back-up. Houd het hoofdwachtwoord beschikbaar en test lokale toegang tot HA en NGINX.
+2. Stop de lokale app en zet **Starten bij opstarten** uit. Verwijder hem nog niet.
+3. Voeg de repository toe en installeer de app zoals hierboven. Kies in de appwinkel de versie onder deze repository, niet die onder lokale apps. Neem je instellingen zoals `proxy_domain` en `mqtt` over op het tabblad **Configuratie**.
+4. Start de nieuwe app, open **Back-up herstellen**, kies de back-up en voer het hoofdwachtwoord in. Controleer de CA-vingerafdruk, alle apparaten en intrekkingen. Maak geen nieuwe CA.
+5. Open **NGINX**. Herstellen verhoogt het volgnummer van de intrekkingslijst. De app publiceert die lijst en herstart NGINX Proxy Manager één keer. Kwam je van 0.1.0, vervang dan de vier mTLS-regels in **Advanced** door de ene include-regel uit [de handleiding](mtls/DOCS.md). Wacht op de groene status en test extern.
+6. Verwijder daarna de lokale app en de map `mtls` uit de share `local_apps`. Start de oude app niet opnieuw. Hij zou een oudere lijst willen plaatsen en wordt dan geblokkeerd. Bestaande .p12-bestanden en MQTT-sensoren blijven werken, want die horen bij de CA.
 
 ## Een bestaande CA van ha_mtls.py meenemen
 
 Sla dit onderdeel over voor een nieuwe installatie. Wie de bestaande CA op de Mac wil houden, kan het eerdere script blijven gebruiken. Migreren plaatst een versleutelde kopie van de ondertekeningssleutel op de Pi. Een gecompromitteerde Pi kan bij het volgende gebruik ook het ingevoerde wachtwoord onderscheppen.
 
-Voer dit lokaal uit op de Mac vanuit de uitgepakte hoofdmap. Gebruik Python 3.12 en de oorspronkelijke volledige map `~/.ha-mtls`. Het hulpmiddel controleert het register, de ondertekeningen en eerdere intrekkingen en maakt een versleuteld bestand zonder apparaatsleutels.
+Voer dit lokaal uit op de Mac vanuit een kloon of uitgepakte download van deze repository. Gebruik Python 3.12 en de oorspronkelijke volledige map `~/.ha-mtls`. Het hulpmiddel controleert het register, de ondertekeningen en eerdere intrekkingen en maakt een versleuteld bestand zonder apparaatsleutels.
 
 ```bash
 python3.12 -m venv .venv
@@ -72,12 +81,12 @@ Gebruik dit alleen als je ook specifieke pushmeldingen wilt configureren. Laat b
 
 MQTT gebruikt retained configuratieberichten en normale statusberichten met een timeout van 15 minuten. Abonnees kunnen onder meer apparaatnamen en vervaldata zien. De app ontvangt geen opdrachten via de broker. Uitzetten verwijdert reeds geregistreerde discovery-onderwerpen niet automatisch.
 
-## Git en onderhoud
+## Onderhoud en releases
 
-Deze hoofdmap is voorbereid als Home Assistant-repository. Plaats de inhoud in een eigen Git-repository met `repository.yaml` aan de root en `mtls/config.yaml` er direct onder. Vul desgewenst je eigen URL en maintainer in. Gebruik vervolgens het repositoryadres in de Appwinkel. Houd voor één CA één actieve installatie aan. Een overstap van een lokale installatie naar een repository kan een andere app-ID en nieuwe opslag krijgen. Gebruik dan de versleutelde export en controleer de CRL. Bij een update verhoog je de versie in config.yaml en bouw je de frontend opnieuw als de bron is veranderd.
+De branch `main` van deze repository is het releasekanaal. Een nieuwe versie publiceer je door `version` in `mtls/config.yaml` te verhogen, een regel bovenaan `mtls/CHANGELOG.md` toe te voegen en naar `main` te pushen. Zonder hoger versienummer ziet Home Assistant geen update. Bouw de frontend opnieuw als de bron is veranderd. Houd het repositoryadres gelijk, want de app-ID wordt van dat adres afgeleid. Een ander adres of een andere branch betekent een nieuwe installatie met lege opslag.
 
 - [Techniek, tests en beperkingen](DEVELOPMENT.md)
-- [Home Assistant over lokale apps](https://contributors.home-assistant.io/apps/first-app/)
+- [Home Assistant over app-repositories](https://contributors.home-assistant.io/apps/guides/repository/)
 - [Opslag van de NGINX Proxy Manager-app](https://github.com/hassio-addons/app-nginx-proxy-manager/blob/main/proxy-manager/DOCS.md)
 - [NGINX HTTPS-module](https://nginx.org/en/docs/http/ngx_http_ssl_module.html)
 - [Validatie door Let's Encrypt](https://letsencrypt.org/docs/challenge-types/)

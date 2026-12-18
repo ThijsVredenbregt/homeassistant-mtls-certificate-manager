@@ -1,6 +1,7 @@
 name: mTLS Certificate Manager
 version: "0.2.1"
 slug: mtls_manager
+url: https://github.com/ThijsVredenbregt/homeassistant-mtls-certificate-manager
 description: Automatisch clientcertificaten en intrekkingen publiceren voor NGINX Proxy Manager.
 arch: [aarch64, amd64]
 init: false

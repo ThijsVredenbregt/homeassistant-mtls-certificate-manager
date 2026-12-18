@@ -65,7 +65,8 @@ After any change to `app.tsx`, run `npm run build` and commit the regenerated `m
 2. Keep `mtls/frontend/package.json` and the README "Versie" line in step.
 3. Add a Dutch entry at the top of `mtls/CHANGELOG.md`.
 4. Rebuild the frontend if it changed, then run the tests.
-5. In HA, a version bump shows up as an update. If the version stayed the same, use **Rebuild**; a restart does not pick up new code.
+5. Push to `main`. Users install from this GitHub repo as an app repository, so `main` is the release channel: a version bump on `main` is what HA offers as an update, and the Pi rebuilds the image from the Dockerfile (no prebuilt image). Don't push runtime changes under `mtls/` to `main` without a bump. For a local test install with an unchanged version, use **Rebuild**; a restart does not pick up new code.
+6. Keep the repository URL and branch stable: the app ID (`<hash>_mtls_manager`) and its storage are derived from them.
 
 ## Conventions
 
