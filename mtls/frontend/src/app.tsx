@@ -887,7 +887,7 @@ function App() {
                       required
                       name="device"
                       label="Apparaat"
-                      placeholder="iPhone van Thijs"
+                      placeholder="iPhone van Anna"
                     />
                     <TextField required name="owner" label="Eigenaar" />
                   </>

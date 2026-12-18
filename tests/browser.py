@@ -83,10 +83,10 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
     submit()
     p.wait_for_selector(".stats")
     for device, owner in [
-        ("iPhone 14", "Dagmar"),
-        ("MacBook Pro", "Thijs"),
-        ("iPhone", "Dagmar"),
-        ("iPhone 16", "Thijs"),
+        ("iPhone 14", "Anna"),
+        ("MacBook Pro", "Bram"),
+        ("iPhone", "Anna"),
+        ("iPhone 16", "Bram"),
     ]:
         click("Nieuw certificaat")
         field("device", device)
