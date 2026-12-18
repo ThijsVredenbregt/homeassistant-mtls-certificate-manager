@@ -28,3 +28,6 @@ nginx-mtls-*.zip
 !.specify/memory/
 .specify/memory/*
 !.specify/memory/constitution.md
+
+# Claude Code local settings and skills
+.claude/
