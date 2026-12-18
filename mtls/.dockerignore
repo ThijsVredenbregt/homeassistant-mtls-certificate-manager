@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!server/
+!server/*.py
+!static/
+!static/*
+**/__pycache__

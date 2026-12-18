@@ -1,0 +1,53 @@
+blueprint:
+  name: mTLS • Certificaten bewaken
+  description: >-
+    Kies een of meer geldigheidsdatums van mTLS Certificate Manager.
+    Maakt een melding bij 90 (alleen CA), 30, 14 en 7 dagen en de laatste dag.
+    Optioneel kun je een extra actie uitvoeren met de variabelen titel en bericht.
+  domain: automation
+  input:
+    certificates:
+      name: Vervaldatums van apparaten en CA
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: sensor
+              device_class: timestamp
+    additional:
+      name: Extra acties zoals een pushbericht
+      default: []
+      selector:
+        action: {}
+mode: single
+triggers:
+  - trigger: time
+    at: "09:00:00"
+actions:
+  - repeat:
+      for_each: !input certificates
+      sequence:
+        - variables:
+            remaining: "{{ ((as_timestamp(states(repeat.item), 0) - as_timestamp(now())) / 86400) | round(0, 'ceil') | int }}"
+            titel: "mTLS • {{ state_attr(repeat.item, 'friendly_name') or repeat.item }}"
+            bericht: >-
+              {% if remaining | int <= 0 %}
+                Dit certificaat is verlopen. Controleer of het nog in gebruik is.
+              {% else %}
+                Dit certificaat verloopt over {{ remaining }} dag(en). Open Certificaten en regel de vervanging.
+              {% endif %}
+        - if:
+            - condition: template
+              value_template: >-
+                {{ has_value(repeat.item) and as_timestamp(states(repeat.item), 0) > 0
+                   and (remaining | int in [30, 14, 7, 1, 0] or
+                        (remaining | int == 90 and 'ca_expiration' in repeat.item)) }}
+          then:
+            - action: persistent_notification.create
+              data:
+                title: "{{ titel }}"
+                message: "{{ bericht }}"
+                notification_id: "mtls_{{ repeat.item | replace('.', '_') }}"
+            - choose:
+                - conditions: "{{ true }}"
+                  sequence: !input additional

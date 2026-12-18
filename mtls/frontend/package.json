@@ -1,0 +1,24 @@
+{
+  "name": "ha-mtls-panel",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/app.tsx --bundle --minify --target=es2022 --legal-comments=external --outfile=../static/app.js"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "^7.3.5",
+    "lucide-react": "0.555.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.27.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

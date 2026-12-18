@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Frontend dependencies (the built bundle in mtls/static/ is committed)
+mtls/frontend/node_modules/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Key material and registry exports that must never be committed:
+# sealed backups and tools/migrate.py output, device bundles, NGINX exports
+*.mtls
+*.p12
+*.pfx
+*.key
+*.pem
+*.crt
+*.crl
+nginx-mtls-*.zip
